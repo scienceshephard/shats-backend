@@ -1,0 +1,85 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+frontend:
+  origin: ${FRONTEND_ORIGIN:http://localhost:3000}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: identity-auth
+              uri: lb://identity-service
+              predicates:
+                - Path=/auth/**
+            - id: identity-verification
+              uri: lb://identity-service
+              predicates:
+                - Path=/doctors/me/verification
+            - id: identity-doctor-profile
+              uri: lb://identity-service
+              predicates:
+                - Path=/doctors/*
+            - id: chw-account
+              uri: lb://identity-service
+              predicates:
+                - Path=/chw/me
+            - id: patients
+              uri: lb://patient-service
+              predicates:
+                - Path=/patients/**
+            - id: chw-patient-records
+              uri: lb://patient-service
+              predicates:
+                - Path=/chw/patients,/chw/visits/**
+            - id: chw-rounds
+              uri: lb://scheduling-service
+              predicates:
+                - Path=/chw/me/rounds
+            - id: doctor-earnings
+              uri: lb://payment-service
+              predicates:
+                - Path=/doctors/me/earnings
+            - id: doctor-patients
+              uri: lb://patient-service
+              predicates:
+                - Path=/doctors/me/patients
+            - id: scheduling
+              uri: lb://scheduling-service
+              predicates:
+                - Path=/appointments/**,/doctors/**
+            - id: consultations-and-prescriptions
+              uri: lb://consultation-service
+              predicates:
+                - Path=/consultations/**,/prescriptions/**,/pharmacies/**
+            - id: payments
+              uri: lb://payment-service
+              predicates:
+                - Path=/payments/**
+            - id: emergency
+              uri: lb://emergency-service
+              predicates:
+                - Path=/emergencies/**,/facilities/**
+            - id: content
+              uri: lb://content-service
+              predicates:
+                - Path=/content/**
+            - id: notifications
+              uri: lb://notification-service
+              predicates:
+                - Path=/notifications/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

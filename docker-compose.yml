@@ -1,0 +1,73 @@
+services:
+  identity-db:
+    image: postgres:17-alpine
+    environment: &postgres-env
+      POSTGRES_USER: shats
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shats-local}
+    ports: ["5433:5432"]
+    volumes: [identity-data:/var/lib/postgresql/data]
+    healthcheck: &postgres-health
+      test: ["CMD-SHELL", "pg_isready -U shats"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  patient-db:
+    image: postgres:17-alpine
+    environment: *postgres-env
+    ports: ["5434:5432"]
+    volumes: [patient-data:/var/lib/postgresql/data]
+    healthcheck: *postgres-health
+  scheduling-db:
+    image: postgres:17-alpine
+    environment: *postgres-env
+    ports: ["5435:5432"]
+    volumes: [scheduling-data:/var/lib/postgresql/data]
+    healthcheck: *postgres-health
+  consultation-db:
+    image: postgres:17-alpine
+    environment: *postgres-env
+    ports: ["5436:5432"]
+    volumes: [consultation-data:/var/lib/postgresql/data]
+    healthcheck: *postgres-health
+  payment-db:
+    image: postgres:17-alpine
+    environment: *postgres-env
+    ports: ["5437:5432"]
+    volumes: [payment-data:/var/lib/postgresql/data]
+    healthcheck: *postgres-health
+  emergency-db:
+    image: postgres:17-alpine
+    environment: *postgres-env
+    ports: ["5438:5432"]
+    volumes: [emergency-data:/var/lib/postgresql/data]
+    healthcheck: *postgres-health
+  content-db:
+    image: postgres:17-alpine
+    environment: *postgres-env
+    ports: ["5439:5432"]
+    volumes: [content-data:/var/lib/postgresql/data]
+    healthcheck: *postgres-health
+  notification-db:
+    image: postgres:17-alpine
+    environment: *postgres-env
+    ports: ["5440:5432"]
+    volumes: [notification-data:/var/lib/postgresql/data]
+    healthcheck: *postgres-health
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: shats
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-shats-local}
+    ports: ["5672:5672", "15672:15672"]
+    volumes: [rabbitmq-data:/var/lib/rabbitmq]
+
+volumes:
+  identity-data:
+  patient-data:
+  scheduling-data:
+  consultation-data:
+  payment-data:
+  emergency-data:
+  content-data:
+  notification-data:
+  rabbitmq-data:

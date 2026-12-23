@@ -1,0 +1,10 @@
+target/
+**/target/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+config-server/config-repo/*-local.yml
+config-server/config-repo/*-local.yaml
